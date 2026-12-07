@@ -16,8 +16,11 @@ next to the clip wherever it is played.
 
 `quote`:
 
-1. Searches YouTube through yt-dlp twice: once with the speaker plus the first 8 words of the
-   quote, sorted by relevance, and once with the speaker plus `--org`, sorted by upload date.
+1. Searches YouTube through yt-dlp: the speaker plus the first 8 words of the quote, sorted
+   by relevance; the speaker plus `--org`, newest first; and, with `--topic`, the speaker plus
+   the headline's content words. Relevance searches are limited to the narrowest YouTube
+   upload-date window (week, month, year) that covers `--after`; without that, a search for
+   "Donald Trump ..." returned mostly 2016-2019 uploads.
 2. Keeps only hits whose **channel id** (from full metadata, not the display name, because
    names are not unique) is on the allowlist (`src/news_clips/channels.toml`) or was passed
    with `--official-channel`. It drops uploads before `--after`, live streams, videos over
@@ -40,8 +43,8 @@ next to the clip wherever it is played.
 
 `broll`:
 
-1. Searches with the headline's content words (by date), the full headline, and the first 4
-   content words.
+1. Searches with the headline's content words (newest first), the full headline, and the
+   first 4 content words (both by relevance within the `--after` window).
 2. Scores relevance as 0.8 x title token overlap + 0.2 x description token overlap. It must
    reach 0.5, and the cheap second check must pass: at least 2 shared title words, including
    one of the headline's proper nouns when it has any (Title Case headlines have no usable
@@ -108,6 +111,7 @@ news-clips doctor
 | `--speaker` | quote | Who says it. Their surname must appear in the video's title or description. |
 | `--text` | quote | The verbatim quote. Pass an excerpt if the whole quote takes over 19 s to say. |
 | `--org` | quote | The speaker's organisation, added to the by-date search. |
+| `--topic` | quote | The story's headline. Adds a speaker + topic search; use it when the quote's own words are generic. |
 | `--official-channel` | quote | Also accept this channel (`UC...` id or `@handle`), e.g. the speaker's or company's own. Repeatable. |
 | `--lang` | quote | Whisper language code; default is auto-detect. |
 | `--device` | quote | `auto` (default), `cuda` or `cpu`. |

@@ -52,3 +52,22 @@ def test_relevance_requires_proper_noun_when_present() -> None:
     assert not info["passes_check"]
     _, info = relevance("Fighter jet downed near Hormuz", "Jet shot down near Hormuz", "")
     assert info["passes_check"]
+
+
+def test_search_window_covers_after() -> None:
+    import datetime as dt
+
+    from news_clips.clips import window
+
+    today = dt.date.today()
+    assert window(None) is None
+    assert window(today - dt.timedelta(days=3)) == "week"
+    assert window(today - dt.timedelta(days=20)) == "month"
+    assert window(today - dt.timedelta(days=400)) is None
+
+
+def test_topic_adds_a_query(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["quote", "--speaker", "Donald Trump", "--text", "They have him.", "--topic",
+                 "Pilot rescued after US jet downed near Hormuz", "--dry-run"]) == 0
+    qs = json.loads(capsys.readouterr().out)["queries"]
+    assert len(qs) == 3 and qs[2]["q"].startswith("Donald Trump pilot rescued")

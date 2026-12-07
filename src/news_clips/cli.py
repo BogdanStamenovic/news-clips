@@ -80,6 +80,7 @@ def _build_parser() -> argparse.ArgumentParser:
     q.add_argument("--speaker", required=True)
     q.add_argument("--text", required=True, help="the verbatim quote")
     q.add_argument("--org", help="speaker's organisation, added to the by-date search")
+    q.add_argument("--topic", help="the story's headline; adds a speaker + topic search")
     q.add_argument("--official-channel", action="append", default=[], metavar="ID_OR_HANDLE",
                    help="also accept this channel (UC... id or @handle), e.g. the speaker's own")
     q.add_argument("--lang", help="whisper language code (default: detect)")
@@ -170,7 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"news-clips: {message}", file=sys.stderr, flush=True)
 
     if args.dry_run:
-        plan = (quote_plan(args.speaker, args.text, args.after, args.org) if args.cmd == "quote"
+        plan = (quote_plan(args.speaker, args.text, args.after, args.org, args.topic) if args.cmd == "quote"
                 else broll_plan(args.query, args.after))
         allow = Allowlist(getattr(args, "official_channel", None))
         plan.update(dry_run=True, cmd=args.cmd, allowlisted_channels=len(allow.channels),
@@ -185,7 +186,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.cmd == "quote":
             res = find_quote(args.speaker, args.text, args.out, after=args.after, org=args.org,
-                             official=args.official_channel, max_candidates=args.max_candidates,
+                             official=args.official_channel, topic=args.topic,
+                             max_candidates=args.max_candidates,
                              max_video_min=args.max_video_min, device=args.device,
                              language=args.lang, use_judge=not args.no_judge, log=log)
         else:

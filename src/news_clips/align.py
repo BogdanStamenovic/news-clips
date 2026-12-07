@@ -26,7 +26,7 @@ _CYR = dict(zip(
 # Words that, right before a matched quote, mean someone else is reading it out.
 REPORTED_CUES = {
     "said", "says", "saying", "quote", "quoting", "quoted", "wrote", "writes", "tweeted",
-    "posted", "stated", "states", "told", "declared", "warned", "warns", "warning", "added",
+    "posted", "stated", "told", "declared", "warned", "warns", "warning", "added",
     "according", "writing", "tweet", "post",
     "rekao", "rekla", "izjavio", "izjavila", "napisao", "napisala", "kaze", "navodi",
 }

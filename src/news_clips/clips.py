@@ -97,13 +97,22 @@ class Allowlist:
         return None
 
 
-def _collect(queries: list[tuple[str, bool]], n: int, allow: Allowlist, log: Log,
+def window(after: dt.date | None) -> str | None:
+    """The narrowest YouTube upload-date filter that still covers --after."""
+    if not after:
+        return None
+    days = (dt.date.today() - after).days
+    return "week" if days <= 6 else "month" if days <= 30 else "year" if days <= 364 else None
+
+
+def _collect(queries: list[dict], n: int, allow: Allowlist, log: Log,
              tried: list[dict]) -> list[dict]:
     seen: dict[str, dict] = {}
-    for q, by_date in queries:
-        log(f"search {'(by date) ' if by_date else ''}{q!r}")
+    for qd in queries:
+        q = qd["q"]
+        log(f"search {q!r} ({qd['sort']}{', ' + qd['within'] if qd.get('within') else ''})")
         try:
-            hits = ytdlp.search(q, n, by_date, log)
+            hits = ytdlp.search(q, n, qd["sort"], qd.get("within"), log)
         except ytdlp.VideoError as exc:
             log(f"search failed: {exc}")
             tried.append({"search": q, "reason": f"search failed: {exc}"})
@@ -201,16 +210,25 @@ def _visual_check(path: Path) -> tuple[float, float]:
 
 # ---------------------------------------------------------------- quote
 
-def quote_plan(speaker: str, text: str, after: dt.date | None, org: str | None = None) -> dict:
+def quote_plan(speaker: str, text: str, after: dt.date | None, org: str | None = None,
+               topic: str | None = None) -> dict:
     words = text.split()
     key = " ".join(words[:8])
-    queries = [(f"{speaker} {key}", False), (f"{speaker} {org or ''}".strip(), True)]
-    return {"queries": [{"q": q, "sort": "date" if d else "relevance"} for q, d in queries],
+    w = window(after)
+    queries = [{"q": f"{speaker} {key}", "sort": "relevance", "within": w},
+               {"q": f"{speaker} {org or ''}".strip(), "sort": "date"}]
+    if topic:
+        # The quote's own words are often generic ("they have him"); the story is not.
+        sp = set(normalize(speaker))
+        words = [x for x in content_words(topic) if x not in sp][:6]
+        queries.append({"q": f"{speaker} {' '.join(words)}", "sort": "relevance", "within": w})
+    return {"queries": queries,
             "after": str(after) if after else None, "normalised_quote": normalize(text)}
 
 
 def find_quote(speaker: str, text: str, out: Path, after: dt.date | None = None,
                org: str | None = None, official: list[str] | None = None, n: int = 15,
+               topic: str | None = None,
                max_candidates: int = 4, max_video_min: float = 45, device: str = "auto",
                language: str | None = None, use_judge: bool = True,
                log: Log = lambda m: None) -> dict:
@@ -219,11 +237,10 @@ def find_quote(speaker: str, text: str, out: Path, after: dt.date | None = None,
     t0 = time.time()
     allow = Allowlist(official)
     tried: list[dict] = []
-    plan = quote_plan(speaker, text, after, org)
+    plan = quote_plan(speaker, text, after, org, topic)
     surname = normalize(speaker)[-1] if normalize(speaker) else ""
     try:
-        cands = _collect([(q["q"], q["sort"] == "date") for q in plan["queries"]], n, allow,
-                         log, tried)
+        cands = _collect(plan["queries"], n, allow, log, tried)
         log(f"{len(cands)} allowlisted search hits; vetting metadata")
         vetted: list[dict] = []
         for e in cands:
@@ -350,10 +367,11 @@ def _cut_and_verify(m: dict, text: str, start: float, end: float, out: Path, wor
 def broll_plan(query: str, after: dt.date | None) -> dict:
     toks = content_tokens(query)
     words = content_words(query)
-    queries = [{"q": " ".join(words[:8]), "sort": "date"}, {"q": query, "sort": "relevance"}]
+    w = window(after)
+    queries = [{"q": " ".join(words[:8]), "sort": "date"}, {"q": query, "sort": "relevance", "within": w}]
     if len(words) > 4:
         # Short form ("highway tunnel fire china") catches outlets that phrase it differently.
-        queries.append({"q": " ".join(words[:4]), "sort": "relevance"})
+        queries.append({"q": " ".join(words[:4]), "sort": "relevance", "within": w})
     return {"queries": queries,
             "tokens": toks, "proper_nouns": sorted(proper_nouns(query)),
             "after": str(after) if after else None}
@@ -383,7 +401,7 @@ def find_broll(query: str, out: Path, after: dt.date | None = None, max_s: float
     tried: list[dict] = []
     plan = broll_plan(query, after)
     try:
-        cands = _collect([(q["q"], q["sort"] == "date") for q in plan["queries"]], n, allow, log, tried)
+        cands = _collect(plan["queries"], n, allow, log, tried)
         # Rank on the flat titles first so only the plausible few cost a metadata request.
         ranked = sorted(cands, key=lambda e: relevance(query, e.get("title") or "", "")[0], reverse=True)
         work = _scratch()

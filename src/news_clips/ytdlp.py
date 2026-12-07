@@ -78,11 +78,18 @@ def run(args: list[str], timeout: int = 600, log: Callable[[str], None] | None =
     return p.stdout
 
 
-def search(query: str, n: int, by_date: bool = False, log: Callable[[str], None] | None = None) -> list[dict]:
-    if by_date:
-        # The ytsearchdate: prefix is gone from current yt-dlp; the results page with
-        # sp=CAI= (sort by upload date) is the same search.
-        target = "https://www.youtube.com/results?" + urlencode({"search_query": query, "sp": "CAI="})
+# YouTube results-page filters (the "sp" parameter): sort by upload date, or relevance within
+# an upload-date window. The ytsearchdate: prefix is gone from current yt-dlp.
+_SP = {"date": "CAI=", "week": "EgIIAw==", "month": "EgIIBA==", "year": "EgIIBQ=="}
+
+
+def search(query: str, n: int, sort: str = "relevance", within: str | None = None,
+           log: Callable[[str], None] | None = None) -> list[dict]:
+    """Flat search hits. sort='date' is newest first; otherwise relevance, optionally limited
+    to uploads within the last 'week', 'month' or 'year'."""
+    sp = _SP["date"] if sort == "date" else _SP.get(within or "")
+    if sp:
+        target = "https://www.youtube.com/results?" + urlencode({"search_query": query, "sp": sp})
         out = run(["--flat-playlist", "-J", "-I", f"1:{n}", target], timeout=120, log=log)
     else:
         out = run(["--flat-playlist", "-J", f"ytsearch{n}:{query}"], timeout=120, log=log)

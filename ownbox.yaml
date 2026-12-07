@@ -1,0 +1,15 @@
+schema: 1
+name: news-clips
+description: Find short, verified video clips (a person saying a quote, or b-roll for a headline) from allowlisted news channels on YouTube.
+homepage: https://github.com/BogdanStamenovic/news-clips
+tags: [cli, video, news, whisper, python]
+install:
+  platforms: [linux]
+  setup:
+    linux: [./ownbox.sh setup]
+  update:
+    linux: [./ownbox.sh update]
+  remove:
+    linux: [./ownbox.sh remove]
+command:
+  linux: .venv/bin/news-clips

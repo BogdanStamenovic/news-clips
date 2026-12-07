@@ -1,0 +1,138 @@
+# Allowlisted YouTube channels: reputable news outlets and primary sources.
+# A candidate video is accepted only when its channel_id (from full metadata, not the search
+# listing) is in this list, or it is an --official-channel given on the command line.
+# Display names are not unique on YouTube, so `names` only prefilter search hits cheaply;
+# `id` is what decides. Ids were resolved with yt-dlp on 2026-12-07.
+#
+# Extend or override in ~/.config/news-clips/channels.toml with the same [[channel]] shape;
+# a `disabled = ["UC..."]` list there removes default entries.
+
+[[channel]]
+outlet = "BBC"
+id = "UC16niRr50-MSBwiO3YDb3RA"
+names = ["BBC News"]
+
+[[channel]]
+outlet = "Reuters"
+id = "UChqUTb7kYRX8-EiaN3XFrSQ"
+names = ["Reuters"]
+
+[[channel]]
+outlet = "AP"
+id = "UC52X5wxOL_s5yw0dQk7NtgA"
+names = ["Associated Press"]
+
+[[channel]]
+outlet = "CNBC"
+id = "UCvJJ_dzjViJCoLf5uKUTwoA"
+names = ["CNBC"]
+
+[[channel]]
+outlet = "CNBC"
+id = "UCrp_UI8XtuYfpiqluWLD7Lw"
+names = ["CNBC Television"]
+
+[[channel]]
+outlet = "CNBC"
+id = "UCo7a6riBFJ3tkeHjvkXPn1g"
+names = ["CNBC International"]
+
+[[channel]]
+outlet = "Bloomberg"
+id = "UCIALMKvObZNtJ6AmdCLP7Lg"
+names = ["Bloomberg Television"]
+
+[[channel]]
+outlet = "Bloomberg"
+id = "UCUMZ7gohGI9HcU9VNsr2FJQ"
+names = ["Bloomberg Originals"]
+
+[[channel]]
+outlet = "Guardian"
+id = "UCIRYBXDze5krPDzAEOxFGVA"
+names = ["Guardian News"]
+
+[[channel]]
+outlet = "Sky News"
+id = "UCoMdktPbSTixAyNGwb-UYkQ"
+names = ["Sky News"]
+
+[[channel]]
+outlet = "DW"
+id = "UCknLrEdhRCp1aegoMqRaCZg"
+names = ["DW News"]
+
+[[channel]]
+outlet = "France 24"
+id = "UCQfwfsi5VrQ8yKZ-UWmAEFg"
+names = ["FRANCE 24 English"]
+
+[[channel]]
+outlet = "Al Jazeera English"
+id = "UCNye-wNBqNL5ZzHSJj3l8Bg"
+names = ["Al Jazeera English"]
+
+[[channel]]
+outlet = "PBS NewsHour"
+id = "UC6ZFN9Tx6xh-skXCuRHCDpQ"
+names = ["PBS NewsHour"]
+
+[[channel]]
+outlet = "CNN"
+id = "UCupvZG-5ko_eiXAupbDfxWw"
+names = ["CNN"]
+
+[[channel]]
+outlet = "NBC"
+id = "UCeY0bbntWzzVIaj2z3QigXg"
+names = ["NBC News"]
+
+[[channel]]
+outlet = "CBS"
+id = "UC8p1vwvWtl6T73JiExfWs1g"
+names = ["CBS News"]
+
+[[channel]]
+outlet = "ABC"
+id = "UCBi2mrWuNuyYy4gbM6fU18Q"
+names = ["ABC News"]
+
+[[channel]]
+outlet = "ABC Australia"
+id = "UCVgO39Bk5sMo66-6o6Spn6Q"
+names = ["ABC News (Australia)"]
+
+[[channel]]
+outlet = "C-SPAN"
+id = "UCb--64Gl51jIEVE-GLDAVTg"
+names = ["C-SPAN"]
+
+[[channel]]
+outlet = "The White House"
+id = "UCYxRlFDqcWM4y7FfpiAN3KQ"
+names = ["The White House"]
+
+[[channel]]
+outlet = "N1"
+id = "UCpglal7d5mhV4lA1b3-DsCw"
+names = ["N1"]
+
+[[channel]]
+outlet = "RTS"
+id = "UCF6U1KDm7BLHWBBUwsZzKtQ"
+names = ["RTS Sajt"]
+
+[[channel]]
+outlet = "RTS"
+id = "UC9XtmpcPIr-Zv-2S427YffQ"
+names = ["RTS Oko"]
+
+[[channel]]
+outlet = "Nova S"
+id = "UCloa3CgQMtGSeqjLkpQlEFg"
+names = ["NOVA S"]
+
+[[channel]]
+outlet = "Insajder"
+id = "UCX32bBbDzEPJhxowcEXu1Rw"
+names = ["Insajder Video"]

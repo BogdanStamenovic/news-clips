@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "news-clips"
+version = "0.1.0"
+description = "Find short, verified video clips (a person saying a quote, or b-roll for a headline) from allowlisted news channels on YouTube."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Bogdan Stamenovic" }]
+keywords = ["news", "video", "whisper", "yt-dlp", "cli"]
+# The front end is stdlib-only on purpose: faster-whisper and the CUDA libraries live in a
+# separate worker venv under NEWS_CLIPS_HOME (off the root disk), never in this venv.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<10", "ruff>=0.6,<1", "mypy>=1.11,<3"]
+
+[project.scripts]
+news-clips = "news_clips.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/news_clips"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true

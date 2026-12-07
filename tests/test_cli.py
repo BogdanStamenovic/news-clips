@@ -45,6 +45,8 @@ def test_allowlist_matches_by_id_not_name() -> None:
     assert a.outlet({"channel_id": "UCfake", "channel": "BBC News"}) is None
     assert a.outlet({"channel_id": "UCx", "uploader_id": "@Cloudflare", "channel": "Cloudflare"})
     assert a.maybe({"channel_id": None, "channel": "CNBC International and CNBC Make It"})
+    assert a.maybe({"channel_id": None, "channel": None, "title": "Iran women ride • FRANCE 24 English"})
+    assert not a.maybe({"channel_id": None, "channel": None, "title": "Iran women ride motorcycles"})
 
 
 def test_relevance_requires_proper_noun_when_present() -> None:

@@ -82,6 +82,12 @@ class Allowlist:
         if (entry.get("uploader_id") or "").lower() in {o.lower() for o in self.official}:
             return True
         if cid is None:
+            if not name:
+                # YouTube sometimes serves search results without any channel info. Outlets
+                # usually sign their titles ("... • FRANCE 24 English", "| DW News"); the full
+                # metadata check by id still decides.
+                title = (entry.get("title") or "").lower()
+                return any(n in title for n in self.names if len(n) > 3)
             return any(n in name for n in self.names) or bool(self.official)
         return False
 

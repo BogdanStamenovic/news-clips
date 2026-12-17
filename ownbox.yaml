@@ -13,3 +13,9 @@ install:
     linux: [./ownbox.sh remove]
 command:
   linux: .venv/bin/news-clips
+
+dependencies:
+  - python
+  - uv
+  - yt-dlp
+  - {name: ffmpeg, optional: true}

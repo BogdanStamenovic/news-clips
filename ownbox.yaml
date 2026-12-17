@@ -18,4 +18,4 @@ dependencies:
   - python
   - uv
   - yt-dlp
-  - {name: ffmpeg, optional: true}
+  - ffmpeg

@@ -17,6 +17,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import IO
 
+from . import _gpu_share
 from .home import CPU_MODEL, CPU_MODEL_EN, GPU_LOCK, GPU_MODEL, nvidia_present, worker_env, worker_python
 
 WORKER = Path(__file__).with_name("whisper_worker.py")
@@ -35,6 +36,7 @@ class Session:
         self.log = log
         self.proc: subprocess.Popen[str] | None = None
         self.lockf: IO[str] | None = None
+        self.lease: _gpu_share.Lease | None = None
         self.device = ""
         self.model = ""
 
@@ -90,8 +92,18 @@ class Session:
     def __enter__(self) -> Session:
         if self.want in ("auto", "cuda") and nvidia_present():
             if self._take_lock():
-                if self._spawn("cuda", GPU_MODEL):
+                # After the flock, so a session waiting on the lock reserves nothing.
+                # The worker is our child, so its VRAM counts against this lease.
+                # large-v3-turbo int8_float16 is ~1.6 GB of weights; gpu-share learns
+                # the real peak. No room within lock_wait: CPU, like a busy lock.
+                self.lease = _gpu_share.acquire("news-clips", mib=1800, cls="batch",
+                                                wait_s=max(1, int(self.lock_wait)), cpu_ok=True)
+                if self.lease.device == "cuda" and self._spawn("cuda", GPU_MODEL):
                     return self
+                if self.lease.device == "cpu":
+                    self.log(f"gpu-share: no GPU room ({self.lease.reason}); using CPU")
+                self.lease.release()
+                self.lease = None
                 self._release_lock()
             else:
                 self.log(f"GPU lock {GPU_LOCK} busy for over {self.lock_wait:.0f}s; using CPU")
@@ -126,4 +138,7 @@ class Session:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
             self.proc = None
+        if self.lease:
+            self.lease.release()
+            self.lease = None
         self._release_lock()
